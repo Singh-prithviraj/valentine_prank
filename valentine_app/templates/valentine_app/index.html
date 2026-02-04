@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💖</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    font-family: "Poppins", Arial, sans-serif;
+    padding: 16px;
+    overflow: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 360px;
+    background: white;
+    padding: 30px 20px 50px;
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    text-align: center;
+    position: relative;
+}
+
+h1 {
+    color: #ff3366;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+#typingText {
+    min-height: 40px;
+    font-size: 16px;
+    color: #ff3366;
+    margin-bottom: 25px;
+    transition: opacity 0.3s ease;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    margin: 10px 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#yesBtn {
+    background: linear-gradient(135deg, #ff3366, #ff5fa2);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(255,51,102,0.4);
+}
+
+#yesBtn:active {
+    transform: scale(0.97);
+}
+
+
+
+#noBtn {
+    background: #444;
+    color: white;
+    height: 44px;
+    font-size: 15px;
+    border-radius: 30px;
+    transition: left 0.25s ease, top 0.25s ease;
+}
+
+/* Activated escape mode */
+#noBtn.escape {
+    position: fixed;
+    width: 120px;
+    z-index: 100;
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-group button {
+    flex: 1;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💘 Mansi<br>Will You Be My Valentine? 💘</h1>
+
+    <p id="typingText"></p>
+
+    <a href="{% url 'yes' %}">
+        <button id="yesBtn">Yes 💖</button>
+    </a>
+
+    <button id="noBtn">No 😢</button>
+</div>
+
+
+
+<script>
+{% comment %} const noBtn = document.getElementById("noBtn"); {% endcomment %}
+const typingText = document.getElementById("typingText");
+
+
+const noBtn = document.getElementById("noBtn");
+let escaped = false;
+
+function moveNoButton() {
+    if (!escaped) {
+        noBtn.classList.add("escape");
+        escaped = true;
+    }
+
+    const padding = 30;
+    const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+    const minX = padding;
+
+    const maxY = window.innerHeight - noBtn.offsetHeight - 120;
+    const minY = 120;
+
+    const x = Math.random() * (maxX - minX) + minX;
+    const y = Math.random() * (maxY - minY) + minY;
+
+    noBtn.style.left = `${x}px`;
+    noBtn.style.top = `${y}px`;
+
+    if (navigator.vibrate) navigator.vibrate(15);
+}
+
+/* Desktop + Mobile */
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    moveNoButton();
+});
+
+
+
+/* Typing animation */
+const lines = [
+ "Ek chhota sa YES meri duniya bana dega 😌",
+ "Thoda sa pyaar dikha do na… 😌",
+"Dil ne kaha hai bas tum hi 💖",
+"YES bol do… baaki sab main sambhaal lunga 😍",
+"NO ka raasta yahin band hai 😏"
+];
+
+let line = 0, char = 0, deleting = false;
+
+function typeEffect() {
+    const text = lines[line];
+
+    if (!deleting) {
+        typingText.textContent = text.slice(0, char++);
+        if (char > text.length) {
+            setTimeout(() => deleting = true, 1400);
+        }
+    } else {
+        typingText.textContent = text.slice(0, char--);
+        if (char === 0) {
+            deleting = false;
+            line = (line + 1) % lines.length;
+        }
+    }
+    setTimeout(typeEffect, deleting ? 40 : 80);
+}
+
+window.onload = typeEffect;
+</script>
+
+
+</body>
+</html>
